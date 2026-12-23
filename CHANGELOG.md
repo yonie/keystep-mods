@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 - 2026-12-23
+
+- **New mod, `stability`:** prevents 3 serious UI lockups/crashes detected in vanilla ROM code:
+  - **Panel freeze:** a race condition could cause a full lockup of the buttons, keys, knobs and lights, while the
+    sequencer played on. It happened when panel input came in just as a light or display update went out.
+  - **Control mode crash:** an out-of-bounds memory write could cause a full lockup of the unit. It happened when
+    you pressed a step in Step Edit, or switched Step Edit off, in Control mode while notes were still sounding.
+  - **SysEx crash:** a buffer overflow could cause a full lockup of the unit. It happened after a malformed Arturia
+    SysEx message with more than 100 bytes of data.
+
 ## 1.1.3 - 2026-11-17
 
 - **Generative, Flux:** turning Density keeps your loop. Steps drop out as you turn it down and the same steps come

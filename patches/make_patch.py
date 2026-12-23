@@ -39,7 +39,8 @@ CHANGELOG = os.path.join(os.path.dirname(HERE), 'CHANGELOG.md')
 
 
 def changelog():
-    """CHANGELOG.md as [{version, date, items: [markdown]}], newest first; the first is this release."""
+    """CHANGELOG.md as [{version, date, items: [markdown]}], newest first; the first is this release.
+    An item with bullets of its own ("  - ") is {text: markdown, items: [markdown]}."""
     out = []
     for line in open(CHANGELOG, encoding='utf-8'):
         m = re.match(r'## (\S+) - (\d{4}-\d\d-\d\d)', line)
@@ -47,8 +48,16 @@ def changelog():
             out.append({'version': m.group(1), 'date': m.group(2), 'items': []})
         elif out and line.startswith('- '):
             out[-1]['items'].append(line[2:].strip())
+        elif out and out[-1]['items'] and line.startswith('  - '):
+            items = out[-1]['items']
+            if isinstance(items[-1], str):
+                items[-1] = {'text': items[-1], 'items': []}
+            items[-1]['items'].append(line[4:].strip())
         elif out and out[-1]['items'] and line.startswith('  ') and line.strip():
-            out[-1]['items'][-1] += ' ' + line.strip()
+            items = out[-1]['items']
+            if not isinstance(items[-1], str):
+                items = items[-1]['items']
+            items[-1] += ' ' + line.strip()
     return out
 
 
@@ -282,6 +291,8 @@ def export(names, out_dir):
                              'writes': [{'at': '0x%08X' % at, 'bytes': data.hex()} for at, data in q['writes']],
                              'flash': ['0x%08X' % x for x in q['flash']], 'ram': ['0x%08X' % x for x in q['ram']],
                              'hooks': ['0x%08X' % h for h in q['hooks']]} for q in p['parts']]}
+        if 'points' in meta:                            # [[name, text]]: a short list under the pitch
+            bundle['points'] = meta['points']
         with open(os.path.join(out_dir, n + '.json'), 'w') as f:
             json.dump(bundle, f, indent=1)
         index.append({'name': n, 'description': p['description'], 'file': n + '.json'})

@@ -8,7 +8,7 @@ window.KSP_PATCHES = [
   "firmware": {
    "version": "2.5.20"
   },
-  "release": "1.1.3",
+  "release": "1.2.0",
   "parts": [
    {
     "model": "standard",
@@ -112,7 +112,7 @@ window.KSP_PATCHES = [
   "firmware": {
    "version": "2.5.20"
   },
-  "release": "1.1.3",
+  "release": "1.2.0",
   "parts": [
    {
     "model": "standard",
@@ -311,6 +311,184 @@ window.KSP_PATCHES = [
   ]
  },
  {
+  "name": "stability",
+  "title": "Stability fixes",
+  "pitch": "Prevents 3 serious UI lockups/crashes detected in vanilla ROM code:",
+  "description": "Set the panel link's interrupt enables atomically, recover it after an error or when it stalls, bound the Arturia SysEx parser payload to 100 bytes, and reject track 4 in the per-track release/clear helpers",
+  "firmware": {
+   "version": "2.5.20"
+  },
+  "release": "1.2.0",
+  "parts": [
+   {
+    "model": "standard",
+    "image": "keysteppro_main__fw2_5_20_2085__2024_03_04.bin",
+    "sha256": "5cef3d2fa93610028dcb9a92c3d09949e6b56de79ff0d05050b61a57ff86fb15",
+    "writes": [
+     {
+      "at": "0x08061000",
+      "bytes": "23685b0103f184430122c3f89c22e2f7d8bd5b0103f184430122c3f8a021c3f88022c3f89822e2f71ebe0b681a6822f01f021a604ff0c80c1a68d20702d0bcf1010cf9d1ca6d3f2303fa02f38a6d936000224a6581f83420012281f83520704701b548f20001c4f222210022c1f89822c1f88022c1f8a021416bfff7d6ffbde8014001680a684a680022026480f83a20202280f83c2070472046fff7e1ff012241f2d643c2f200031a7041f29e43c2f20003e8f7e2be90f83c30202b09d141f29e43c2f2000393f800c02cf00f0c83f800c0e2f781bd2de9704045f6d804c2f2000441f29e45c2f200052e7841f2fa43c2f200031b78002b08d194f83b30212b07d0216b91f83530012b02d106f00f061de048f20001c4f222210122c1f8982141f2d643c2f200031a701036202e0ed30022c1f89821c1f89c2284f83920216bfff773ff202284f83b2006f00f0694f83c30202b10d140f21041c4f202010b689b0609d441f61401c4f202010b685b0502d406f0f0062ce0013606f00f03042b27d306f0f0062e702046fff769ff41f61801c4f202014ff088620a6041f2f473c2f200031b68002283f8f42b83f8152b41f2d643c2f2000301221a7040f21041c4f202010b689b0604d52020aff754f900e02e70bde8708094f82530642b29d25a1c84f82520234483f834501e2384f82030dcf720ba94f82530642b1ad25a1c84f82520234483f83450dcf714ba94f82520642a0ed2531c84f82530224482f8345094f82d20934202d12046dcf778f9dcf701ba262384f82030dcf7fcb9042903d22de9f04fd3f771be7047042903d2f0b40025caf7cbbe7047"
+     },
+     {
+      "at": "0x08049E76",
+      "bytes": "17f00fb9"
+     },
+     {
+      "at": "0x08043BB8",
+      "bytes": "1df022ba"
+     },
+     {
+      "at": "0x08043C4A",
+      "bytes": "1df0e2b9"
+     },
+     {
+      "at": "0x0801048A",
+      "bytes": "50f014fe"
+     },
+     {
+      "at": "0x0804A20C",
+      "bytes": "16f063bf"
+     },
+     {
+      "at": "0x0803D888",
+      "bytes": "23f0a6bc"
+     },
+     {
+      "at": "0x0803D8EC",
+      "bytes": "23f083bc"
+     },
+     {
+      "at": "0x0803D91E",
+      "bytes": "23f06abc"
+     },
+     {
+      "at": "0x0803D938",
+      "bytes": "23f069bc"
+     },
+     {
+      "at": "0x08034F28",
+      "bytes": "2cf089b9"
+     },
+     {
+      "at": "0x0802BFEA",
+      "bytes": "35f02fb9"
+     }
+    ],
+    "flash": [
+     "0x08061000",
+     "0x0806125A"
+    ],
+    "ram": [
+     "0x00000000",
+     "0x00000000"
+    ],
+    "hooks": [
+     "0x08049E76",
+     "0x08043BB8",
+     "0x08043C4A",
+     "0x0801048A",
+     "0x0804A20C",
+     "0x0803D888",
+     "0x0803D8EC",
+     "0x0803D91E",
+     "0x0803D938",
+     "0x08034F28",
+     "0x0802BFEA"
+    ]
+   },
+   {
+    "model": "chroma",
+    "image": "keysteppro_main_chroma__fw2_5_20_375__2024_03_04.bin",
+    "sha256": "cfc18db3e7f2c54ad0b123a3a8efc6adf75ddaef9789230ad8e0285585fe6616",
+    "writes": [
+     {
+      "at": "0x08061800",
+      "bytes": "23685b0103f184430122c3f89c22e2f788bc5b0103f184430122c3f8a021c3f88022c3f89822e2f7cebc0b681a6822f01f021a604ff0c80c1a68d20702d0bcf1010cf9d1ca6d3f2303fa02f38a6d936000224a6581f83420012281f83520704701b548f20001c4f222210022c1f89822c1f88022c1f8a021416bfff7d6ffbde8014001680a684a680022026480f83a20202280f83c2070472046fff7e1ff012241f2da43c2f200031a7041f2a243c2f20003e8f722be90f83c30202b09d141f2a243c2f2000393f800c02cf00f0c83f800c0e2f731bc2de9704045f6f804c2f2000441f2a245c2f200052e7841f2fe43c2f200031b78002b08d194f83b30212b07d0216b91f83530012b02d106f00f061de048f20001c4f222210122c1f8982141f2da43c2f200031a701036202e0ed30022c1f89821c1f89c2284f83920216bfff773ff202284f83b2006f00f0694f83c30202b10d140f21041c4f202010b689b0609d441f61401c4f202010b685b0502d406f0f0062ce0013606f00f03042b27d306f0f0062e702046fff769ff41f61801c4f202014ff088620a6041f2f873c2f200031b68002283f8f42b83f8152b41f2da43c2f2000301221a7040f21041c4f202010b689b0604d52020aef75efe00e02e70bde8708094f82530642b29d25a1c84f82520234483f834501e2384f82030dcf7d0b894f82530642b1ad25a1c84f82520234483f83450dcf7c4b894f82520642a0ed2531c84f82530224482f8345094f82d20934202d12046dcf728f8dcf7b1b8262384f82030dcf7acb8042903d22de9f04fd3f791bd7047042903d2f0b40025caf71bbe7047"
+     },
+     {
+      "at": "0x0804A4F6",
+      "bytes": "17f0cfb9"
+     },
+     {
+      "at": "0x08044118",
+      "bytes": "1df072bb"
+     },
+     {
+      "at": "0x080441AA",
+      "bytes": "1df032bb"
+     },
+     {
+      "at": "0x0801069E",
+      "bytes": "51f00af9"
+     },
+     {
+      "at": "0x0804A88C",
+      "bytes": "17f023b8"
+     },
+     {
+      "at": "0x0803DDE8",
+      "bytes": "23f0f6bd"
+     },
+     {
+      "at": "0x0803DE4C",
+      "bytes": "23f0d3bd"
+     },
+     {
+      "at": "0x0803DE7E",
+      "bytes": "23f0babd"
+     },
+     {
+      "at": "0x0803DE98",
+      "bytes": "23f0b9bd"
+     },
+     {
+      "at": "0x08035568",
+      "bytes": "2cf069ba"
+     },
+     {
+      "at": "0x0802C68A",
+      "bytes": "35f0dfb9"
+     }
+    ],
+    "flash": [
+     "0x08061800",
+     "0x08061A5A"
+    ],
+    "ram": [
+     "0x00000000",
+     "0x00000000"
+    ],
+    "hooks": [
+     "0x0804A4F6",
+     "0x08044118",
+     "0x080441AA",
+     "0x0801069E",
+     "0x0804A88C",
+     "0x0803DDE8",
+     "0x0803DE4C",
+     "0x0803DE7E",
+     "0x0803DE98",
+     "0x08035568",
+     "0x0802C68A"
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Panel freeze",
+    "a race condition could cause a full lockup of the buttons, keys, knobs and lights, while the sequencer played on."
+   ],
+   [
+    "Control mode crash",
+    "an out-of-bounds memory write could cause a full lockup when using Step Edit in Control mode while notes were still sounding."
+   ],
+   [
+    "SysEx crash",
+    "a buffer overflow could cause a full lockup after a malformed Arturia SysEx message."
+   ]
+  ]
+ },
+ {
   "name": "track-cc",
   "title": "Control mode follows selected track",
   "pitch": "In Control mode the five knobs send their CCs on the MIDI channel of the track you came from, so they reach the synth that track plays. Knobs set to Global follow the track; knobs set to 1..16 keep their fixed channel. Each pattern remembers where you left those knobs: when the pattern's sound is loaded again (a pattern switch or a Program Change) your tweaks are sent right after it, and Save Project keeps them.",
@@ -318,7 +496,7 @@ window.KSP_PATCHES = [
   "firmware": {
    "version": "2.5.20"
   },
-  "release": "1.1.3",
+  "release": "1.2.0",
   "parts": [
    {
     "model": "standard",
@@ -446,6 +624,20 @@ window.KSP_PATCHES = [
  }
 ];
 window.KSP_CHANGELOG = [
+ {
+  "version": "1.2.0",
+  "date": "2026-12-23",
+  "items": [
+   {
+    "text": "**New mod, `stability`:** prevents 3 serious UI lockups/crashes detected in vanilla ROM code:",
+    "items": [
+     "**Panel freeze:** a race condition could cause a full lockup of the buttons, keys, knobs and lights, while the sequencer played on. It happened when panel input came in just as a light or display update went out.",
+     "**Control mode crash:** an out-of-bounds memory write could cause a full lockup of the unit. It happened when you pressed a step in Step Edit, or switched Step Edit off, in Control mode while notes were still sounding.",
+     "**SysEx crash:** a buffer overflow could cause a full lockup of the unit. It happened after a malformed Arturia SysEx message with more than 100 bytes of data."
+    ]
+   }
+  ]
+ },
  {
   "version": "1.1.3",
   "date": "2026-11-17",

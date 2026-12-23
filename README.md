@@ -31,8 +31,13 @@ of the track you came from, so it reaches the synth that track plays ([below](#c
 
 <img src="docs/img/track_cc.gif" width="520" alt="Control mode follows selected track: stock sends the knob CCs on channel 1 whatever track Control mode came from; with the mod they go to that track's channel">
 
-Mods combine: tick several and they go into one update. `generative` and `filter-midicc` have been flashed to a real
-KeyStep Pro, and Generative tracks has been played on it; `track-cc` has not been on a real unit yet.
+**`stability`**: prevents 3 serious UI lockups/crashes detected in vanilla ROM code ([below](#stability-fixes-the-stability-mod)).
+
+<img src="docs/img/stability.gif" width="520" alt="Three heartbeat lines, one for each lockup: on stock they go flat one after another, with the mod they keep beating">
+
+Mods combine: tick several and they go into one update. `generative`, `filter-midicc` and `track-cc` have been flashed to
+a real KeyStep Pro, and Generative tracks and `track-cc` have been played on it; `stability` has not been on a real unit
+yet.
 
 They only work on KeyStep Pro firmware **2.5.20**, on both the standard KeyStep Pro and the KeyStep Pro Chroma.
 The page checks that your file is the untouched 2.5.20 update before it changes anything. If MIDI Control Center
@@ -283,6 +288,19 @@ So each pattern remembers where you left the knobs that follow its track:
   Tweaks you did not save are gone after power-off, like any unsaved edit. Copy Project takes them along, Erase
   Project clears them.
 
+## Stability fixes (the `stability` mod)
+
+Prevents 3 serious UI lockups/crashes detected in vanilla ROM code:
+
+- **Panel freeze:** a race condition could cause a full lockup of the buttons, keys, knobs and lights, while the
+  sequencer played on. It happened when panel input came in just as a light or display update went out.
+- **Control mode crash:** an out-of-bounds memory write could cause a full lockup of the unit. It happened when you
+  pressed a step in Step Edit, or switched Step Edit off, in Control mode while notes were still sounding.
+- **SysEx crash:** a buffer overflow could cause a full lockup of the unit. It happened after a malformed Arturia
+  SysEx message with more than 100 bytes of data.
+
+Everything else works as before. The technical details are in [docs/STABILITY.md](docs/STABILITY.md).
+
 ## For developers
 
 You do not need anything below to use the mods: the browser page does everything.
@@ -312,11 +330,12 @@ patcher's copy (`web/patches/`).
 
 - `web/` - the patcher page (`index.html`, `kspatch.js`) and the exported mods (`patches/`).
 - `patches/` - `make_patch.py`, the free flash and RAM, and one folder per mod.
-- `docs/` - how each mod hooks the firmware: `docs/GENERATIVE.md`, `docs/FILTER_MIDICC.md`, `docs/TRACK_CC.md`.
+- `docs/` - how each mod hooks the firmware: `docs/GENERATIVE.md`, `docs/FILTER_MIDICC.md`, `docs/TRACK_CC.md`,
+  `docs/STABILITY.md`.
 
 ## Changes
 
-Current version: 1.1.1. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+Current version: 1.2.0. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

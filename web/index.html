@@ -67,6 +67,8 @@
   .body input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
   .title { font-weight: 650; font-size: 16px; }
   .pitch { color: var(--ink); opacity: .85; font-size: 14px; margin-top: 2px; }
+  .points { margin: 4px 0 0; padding-left: 20px; font-size: 14px; opacity: .85; }
+  .points li { margin: 2px 0; }
   .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
   .meta code { font: 12px ui-monospace, Consolas, monospace; }
   a { color: var(--accent); }
@@ -392,15 +394,53 @@
     });
   }
 
+  function heartbeatVisual(parent) {                 // the three lockups: stock flatlines, the mod keeps beating
+    const m = mini('', null, parent);
+    m.classList.add('wide');
+    m.querySelector('.top').remove();
+    const W = 420, H = 150, COLS = [130, 282], LEN = 132, N = 40, HOLD = 10;
+    const TEAL = '#2fd8c2', RED = '#e0675a';
+    const s = el('svg', { class: 'midi', viewBox: `0 0 ${W} ${H}` }, m, true);
+    ['STOCK', 'WITH MOD'].forEach((t, i) => { el('text', { x: COLS[i], y: 14 }, s, true).textContent = t; });
+    const lines = [];
+    ['PANEL FREEZE', 'CONTROL MODE CRASH', 'SYSEX CRASH'].forEach((name, i) => {
+      const y = 44 + i * 42;
+      el('text', { x: 0, y: y + 3 }, s, true).textContent = name;
+      COLS.forEach((x, mod) => {
+        const line = { x, y, i, hit: mod ? Infinity : 16 + i * 6 };     // the moment stock locks up
+        const path = c => el('path', { fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round' }, s, true);
+        line.beat = path(TEAL);
+        line.flat = path(RED);
+        line.dot = el('circle', { r: 3.5 }, s, true);
+        lines.push(line);
+      });
+    });
+    let t = N;
+    const draw = () => lines.forEach(({ x, y, i, hit, beat, flat, dot }) => {
+      const now = Math.min(t, N), end = Math.min(now, hit), X = k => x + k / N * LEN;
+      const Y = k => y + (k >= hit ? 0 : [0, 0, 0, -14, 9, 0, 0, 0][(k + 8 - i) % 8]);
+      let d = '';
+      for (let k = 0; k <= end; k++) d += (k ? 'L' : 'M') + X(k) + ' ' + Y(k);
+      beat.setAttribute('d', d);
+      flat.setAttribute('d', now > hit ? `M${X(hit)} ${y}L${X(now)} ${y}` : '');
+      dot.setAttribute('cx', X(now));
+      dot.setAttribute('cy', Y(now));
+      dot.setAttribute('fill', now >= hit ? RED : '#ffffff');
+    });
+    draw();
+    ticks.push(() => { t = (t + 1) % (N + HOLD); draw(); });
+  }
+
   const VISUALS = { generative: v => { fluxVisual(v); pulseVisual(v); }, 'filter-midicc': midiVisual,
-                    'track-cc': ccVisual };
+                    'track-cc': ccVisual, stability: heartbeatVisual };
   const GUIDE = { generative: '#generative-tracks-the-generative-mod',
                   'filter-midicc': '#clean-pattern-switches-the-filter-midicc-mod',
-                  'track-cc': '#control-mode-follows-selected-track-the-track-cc-mod' };
+                  'track-cc': '#control-mode-follows-selected-track-the-track-cc-mod',
+                  stability: '#stability-fixes-the-stability-mod' };
 
   // ---- the mod cards --------------------------------------------------------------------------------------------
   const list = $('mods');
-  const ORDER = ['generative', 'filter-midicc', 'track-cc'];         // the showpiece first
+  const ORDER = ['generative', 'filter-midicc', 'track-cc', 'stability'];         // the showpiece first
   const shown = [...bundles].sort((a, b) => (ORDER.indexOf(a.name) + 1 || 99) - (ORDER.indexOf(b.name) + 1 || 99));
   for (const b of shown) {
     const card = el('label', { class: 'mod on' }, list);
@@ -412,6 +452,10 @@
     const txt = el('div', {}, body);
     el('div', { class: 'title' }, txt).textContent = b.title || b.name;
     el('div', { class: 'pitch' }, txt).textContent = b.pitch || b.description;
+    if (b.points) {
+      const ul = el('ul', { class: 'points' }, txt);
+      for (const [name, text] of b.points) { const li = el('li', {}, ul); el('b', {}, li).textContent = name + ': '; li.append(text); }
+    }
     const meta = el('div', { class: 'meta' }, txt);
     el('code', {}, meta).textContent = b.name;
     if (GUIDE[b.name]) {                                   // the README section for this mod
@@ -511,7 +555,11 @@
       el('time', { datetime: r.date }, h).textContent = day(r.date);
       if (isNew(r.version)) el('span', { class: 'fresh' }, h).textContent = 'NEW';
       const ul = el('ul', {}, v);
-      for (const it of r.items) el('li', {}, ul).innerHTML = md(it);
+      for (const it of r.items) {
+        const li = el('li', {}, ul);
+        li.innerHTML = md(it.text || it);
+        if (it.items) { const sub = el('ul', {}, li); for (const s of it.items) el('li', {}, sub).innerHTML = md(s); }
+      }
     }
     try { localStorage.setItem('ksp-seen-version', top.version); } catch (e) {}
   })();

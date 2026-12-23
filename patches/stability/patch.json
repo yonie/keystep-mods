@@ -1,0 +1,160 @@
+{
+  "name": "stability",
+  "title": "Stability fixes",
+  "pitch": "Prevents 3 serious UI lockups/crashes detected in vanilla ROM code:",
+  "points": [
+    [
+      "Panel freeze",
+      "a race condition could cause a full lockup of the buttons, keys, knobs and lights, while the sequencer played on."
+    ],
+    [
+      "Control mode crash",
+      "an out-of-bounds memory write could cause a full lockup when using Step Edit in Control mode while notes were still sounding."
+    ],
+    [
+      "SysEx crash",
+      "a buffer overflow could cause a full lockup after a malformed Arturia SysEx message."
+    ]
+  ],
+  "description": "Set the panel link's interrupt enables atomically, recover it after an error or when it stalls, bound the Arturia SysEx parser payload to 100 bytes, and reject track 4 in the per-track release/clear helpers",
+  "firmware": {
+    "version": "2.5.20"
+  },
+  "source": "stability.s",
+  "models": {
+    "standard": {
+      "image": "keysteppro_main__fw2_5_20_2085__2024_03_04.bin",
+      "place": {
+        "flash": "0x08061000"
+      },
+      "symbols": {
+        "SYSEX_EPILOGUE": "0x0803D636",
+        "SYSEX_EMIT": "0x0803D520",
+        "USART6_ERROR_CONT": "0x08049E7A",
+        "TRNL_RESUME": "0x08034F2C",
+        "SCEQ_RESUME": "0x0802BFEE",
+        "LINK_STATE": "0x2000149E",
+        "LINK_UART": "0x200058D8",
+        "TX_AGE": "0x200014FA",
+        "LED_RESYNC": "0x200014D6",
+        "PANEL_LINK": "0x200017F4",
+        "EXTI_LINE_SERVICE": "0x08010478",
+        "UART_RECEIVE_DMA": "0x08043BD8",
+        "TX_DMA_RESUME": "0x08043BC2",
+        "RX_DMA_RESUME": "0x08043C66"
+      }
+    },
+    "chroma": {
+      "image": "keysteppro_main_chroma__fw2_5_20_375__2024_03_04.bin",
+      "place": {
+        "flash": "0x08061800"
+      },
+      "symbols": {
+        "SYSEX_EPILOGUE": "0x0803DB96",
+        "SYSEX_EMIT": "0x0803DA80",
+        "USART6_ERROR_CONT": "0x0804A4FA",
+        "TRNL_RESUME": "0x0803556C",
+        "SCEQ_RESUME": "0x0802C68E",
+        "LINK_STATE": "0x200014A2",
+        "LINK_UART": "0x200058F8",
+        "TX_AGE": "0x200014FE",
+        "LED_RESYNC": "0x200014DA",
+        "PANEL_LINK": "0x200017F8",
+        "EXTI_LINE_SERVICE": "0x0801068C",
+        "UART_RECEIVE_DMA": "0x08044138",
+        "TX_DMA_RESUME": "0x08044122",
+        "RX_DMA_RESUME": "0x080441C6"
+      }
+    }
+  },
+  "hooks": [
+    {
+      "at": {
+        "standard": "0x08049E76",
+        "chroma": "0x0804A4F6"
+      },
+      "asm": "b.w uart_error_usart6",
+      "what": "usart_irq_handler: the USART6 error branch, after uart_rx_error_abort; put the receiver and its DMA stream back to idle, then restore the branch"
+    },
+    {
+      "at": {
+        "standard": "0x08043BB8",
+        "chroma": "0x08044118"
+      },
+      "asm": "b.w uart_tx_dma_on",
+      "what": "hal_uart_transmit_dma: set CR3.DMAT with one store, so a panel request that comes in between is not undone"
+    },
+    {
+      "at": {
+        "standard": "0x08043C4A",
+        "chroma": "0x080441AA"
+      },
+      "asm": "b.w uart_rx_dma_on",
+      "what": "hal_uart_receive_dma: set CR1.PEIE, CR3.EIE and CR3.DMAR with one store each, so a transmission that starts in between is not undone"
+    },
+    {
+      "at": {
+        "standard": "0x0801048A",
+        "chroma": "0x0801069E"
+      },
+      "asm": "bl link_rx_arm",
+      "what": "exti_line_service_handler: a new reception restarts the watchdog count, then hal_uart_receive_dma"
+    },
+    {
+      "at": {
+        "standard": "0x0804A20C",
+        "chroma": "0x0804A88C"
+      },
+      "asm": "b.w link_watch",
+      "what": "link_watchdog: replaced; also restarts a reception, a request or a transmission that never finished"
+    },
+    {
+      "at": {
+        "standard": "0x0803D888",
+        "chroma": "0x0803DDE8"
+      },
+      "asm": "b.w sysex_append_1d",
+      "what": "arturia_sysex_parser state 0x1d, class 04 payload append: bound the payload index to 100"
+    },
+    {
+      "at": {
+        "standard": "0x0803D8EC",
+        "chroma": "0x0803DE4C"
+      },
+      "asm": "b.w sysex_append_1e",
+      "what": "arturia_sysex_parser state 0x1e, class 04 payload append: bound the payload index to 100"
+    },
+    {
+      "at": {
+        "standard": "0x0803D91E",
+        "chroma": "0x0803DE7E"
+      },
+      "asm": "b.w sysex_append_1e",
+      "what": "arturia_sysex_parser state 0x1e, class 04 (double-zero) payload append: bound the payload index to 100"
+    },
+    {
+      "at": {
+        "standard": "0x0803D938",
+        "chroma": "0x0803DE98"
+      },
+      "asm": "b.w sysex_append_other",
+      "what": "arturia_sysex_parser state 0x1e, length-counted payload append: bound the payload index to 100"
+    },
+    {
+      "at": {
+        "standard": "0x08034F28",
+        "chroma": "0x08035568"
+      },
+      "asm": "b.w track_release_notes_guard",
+      "what": "track_release_notes_with_leds: return early when track >= 4, before the per-track queue walk, and reproduce the replaced prologue otherwise"
+    },
+    {
+      "at": {
+        "standard": "0x0802BFEA",
+        "chroma": "0x0802C68A"
+      },
+      "asm": "b.w seq_clear_control_queue_guard",
+      "what": "seq_clear_control_event_queue: return early when track >= 4, before clearing the per-track queue window, and reproduce the replaced prologue otherwise"
+    }
+  ]
+}
