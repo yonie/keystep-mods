@@ -186,6 +186,15 @@ when a colour changed. `gen_tx_hook` drops the stock group-3 packets while the s
 the selected track changes, or the track leaves the mode, the stock step LEDs are marked dirty and the stock flush
 redraws them. Seq and Arp/Drum are kept lit with `FUN_08053EB8(leds, elem, 1, colour, 0, 0)`.
 
+### The knobs' dots
+
+The LED object (`*0x20001490`) keeps each knob's dot as two bytes, `+0x05 + k` and `+0x0A + k` (0..127; two different
+values light the range between them, both `0xFF` is dark), with a dirty flag at `+0x15 + k`. The stock flush sends a dirty
+dot as a type-2 group-2 packet and then clears the flag. The mod never writes the values: `dots_tick` sets the flag when one of its own
+values changed, or when the selected track, a menu or Control mode changes whose dots are shown, and `gen_tx_filter`
+puts the mod's value in the packet. So the stock dots are back as soon as they are flushed again. The filter only
+touches a packet whose flag is set, so other senders of dots are left alone. Riff has no value: its dots are dark.
+
 ### The track display: letters, in the UI firmware
 
 The main MCU sets a track display with a group-1 packet `AA 12 01 track v0 v1 00 00 chk` (v1: bit 0 the ones dot,

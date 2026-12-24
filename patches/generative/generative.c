@@ -111,6 +111,7 @@ static struct {
     // the step last played, shown again to the deferred note-ons (gen_due); lent[t]: set since entering
     u8 lent[NT], f_step[NT], f_proj[NT], f_pat[NT], f_i[NT];   // Flux
     u8 p_proj, p_pat, p_n, p_row[16];                          // Pulse
+    u8 dots_ours, dot[5];                                  // the knobs' dots show our values, and which
 } g;
 
 static void init(void)
@@ -767,7 +768,47 @@ int gen_untouch(int b3)
     return ours(b3);                                        // our popup times out on its own
 }
 
-// ---- the step LEDs and the track display (main loop) -------------------------------------------------------------
+// ---- the knobs' dots, the step LEDs and the track display (main loop) --------------------------------------------
+#define DOT_DIRTY(k) (LEDS[0x15 + (k)])                    // the stock flush sends knob k's dot
+#define DOT_OFF 0xFF
+
+static int dot_value(int k)                                 // where knob k's dot stands: 0..127, or off
+{
+    track_t *s = &g.trk[SEL_TRACK];
+    if (s->active == 2) {
+        lane_t *e = sel_lane();
+        switch (k) {
+        case 0: return e->dyn * 127 / 100;
+        case 1: return (e->steps - 1) * 127 / 15;
+        case 2: return e->pulses * 127 / 16;
+        case 3: return e->rot * 127 / 15;
+        default: return e->chance * 127 / 100;
+        }
+    }
+    switch (k) {
+    case 0: return (s->range - 1) * 127 / 35;
+    case 1: return (s->len - 1) * 127 / 15;
+    case 2: return s->density * 127 / 100;
+    case 3: return s->change * 127 / 100;
+    default: return DOT_OFF;                                // Riff has no value
+    }
+}
+
+// The stock values stay in the LED object untouched: gen_tx_filter puts ours in the packets, so marking the dots
+// dirty is all it takes to show either.
+static void dots_tick(int ours_now)
+{
+    int all = ours_now != g.dots_ours;
+    g.dots_ours = (u8)ours_now;
+    for (int k = 0; k < 5; k++) {
+        int v = ours_now ? dot_value(k) : 0;
+        if (all || (ours_now && v != g.dot[k])) {
+            g.dot[k] = (u8)v;
+            DOT_DIRTY(k) = 1;
+        }
+    }
+}
+
 static void step_colour(int k, u8 *rgb)
 {
     track_t *s = &g.trk[SEL_TRACK];
@@ -813,6 +854,7 @@ void gen_tick(void)
         g.shown_track = (u8)show;
         g.sent_valid = 0;
     }
+    dots_tick(show != 0xFF && !MENU[0x0E]);                 // in a menu the knobs are the stock ones
     if (show == 0xFF)
         return;
     u8 *panel = PANEL;                                      // both mode LEDs stay lit: Seq and Arp/Drum
@@ -853,5 +895,7 @@ int gen_tx_filter(u8 *buf)
         buf[3] = g.trk[idx].active == 2 ? 0xA1 : 0xA0;      // the track display: "PU" / "FL" (ui_letters.S)
         buf[4] = 0;                                         // no dots
     }
+    if (group == 2 && idx < 5 && g.dots_ours == 1 && DOT_DIRTY(idx))
+        buf[3] = buf[4] = g.dot[idx];                       // a knob's dot (dirty: from the stock flush, not a light show)
     return 1;
 }
