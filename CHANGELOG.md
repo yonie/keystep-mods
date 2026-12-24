@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 - 2026-12-24
+
+- The 5 encoder LED's now accurately reflect the current setting when in Flux and Pulse mode.
+
 ## 1.2.0 - 2026-12-23
 
 - **New mod, `stability`:** prevents 3 serious UI lockups/crashes detected in vanilla ROM code:

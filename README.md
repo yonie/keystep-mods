@@ -337,7 +337,7 @@ patcher's copy (`web/patches/`).
 
 ## Changes
 
-Current version: 1.2.0. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+Current version: 1.2.1. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
