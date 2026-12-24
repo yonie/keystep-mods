@@ -115,6 +115,12 @@
   button:disabled { opacity: .45; cursor: not-allowed; }
   .release { font-size: 13px; color: var(--muted); margin: -4px 2px 18px; }
   .release a { color: inherit; }
+  .video { display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+           padding: 12px 18px; margin: 0 0 18px; color: var(--muted); font-size: 14px; text-decoration: none; transition: border-color .15s; }
+  .video:hover { border-color: var(--accent); }
+  .video b { display: block; color: var(--ink); font-size: 15px; }
+  .video i { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+  .video i::after { content: ""; margin-left: 3px; border-left: 11px solid var(--accent-ink); border-block: 7px solid transparent; }
   .fresh { display: inline-block; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700;
            letter-spacing: .03em; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
   #changes .ver { border-top: 1px solid var(--line); padding: 12px 2px 4px; }
@@ -147,6 +153,8 @@
     the result with MIDI Control Center like any update. Everything happens in this browser.
     <a href="https://github.com/yonie/keystep-mods#readme">The guide</a> explains every mod, flashing, and going back.</p>
   <p class="release" id="release"></p>
+  <a class="video" href="https://youtu.be/6JCRWYSsvkk" target="_blank" rel="noopener"><i></i><span><b>Watch the video</b>
+    2 minutes, with sound: Flux, Pulse and the other mods. Opens YouTube.</span></a>
   <div class="risk"><b>At your own risk.</b> These mods are unofficial changes to the KeyStep Pro firmware, not made,
     checked or supported by Arturia. You flash them entirely at your own risk and responsibility. They come as they
     are, without warranty of any kind, and the author is not liable for any damage, data loss or malfunction of your
