@@ -6,7 +6,7 @@ other update. Flashing the stock update puts the original firmware back.
 
 **[Open the patcher](https://yonie.github.io/keystep-mods/)** to see the mods in action and build your update.
 
-**[Watch the video](https://youtu.be/6JCRWYSsvkk)** (2 minutes): Flux, Pulse and the other mods, with sound.
+[![Watch the video: KeyStep Pro that writes its own music, 2 minutes](web/video.jpg)](https://youtu.be/6JCRWYSsvkk)
 
 > [!WARNING]
 > **At your own risk.** These mods are unofficial changes to the KeyStep Pro firmware, not made, checked or supported
